@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8">
+  <meta name="description" content="软件测试技术期末练习。按章节、题型或随机抽题，整组交卷后查看答案和解析，随时重练。">
+  <title>软件测试技术 · 期末练习站</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="bank.js"></script>
+  <script defer src="sync.js"></script>
+  <script defer src="practice.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="header">
+    <div class="wrap header">
+      <a class="brand" href="#home"><img src="logo.svg" alt="">期末练习站</a>
+      <nav aria-label="主导航"></nav>
+      <div id="account"></div>
+    </div>
+  </header>
+  <div id="warning" role="status"></div>
+  <main class="wrap" id="app" tabindex="-1"><p class="loading">正在加载软件测试题库…</p></main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="notice" role="status"></div>
+  <noscript>请开启 JavaScript 后使用练习站。</noscript>
+</body>
+</html>
