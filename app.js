@@ -161,17 +161,37 @@
         <span class="minor">${r.submittedAt?'查看解析':'继续练习'}${icon('chevron',15)}</span></a>${action('remove:'+r.id,icon('x',17),'icon-button','aria-label="删除此轮记录"')}</div>`).join('')}</section>`:
       empty('还没有练习记录','开练后会自动保存，随时可以回来接着做。'));
   }
+  let readingScale=100;
+  function scaleNotes(value) {
+    const page=$('.notes-body');
+    const top=$('.notes-head').getBoundingClientRect().bottom;
+    const anchor=[...page.children].find(el=>el.getBoundingClientRect().bottom>top);
+    const offset=anchor?.getBoundingClientRect().top;
+    readingScale=Math.min(200,Math.max(70,value));
+    page.style.zoom=readingScale+'%';
+    const [minus,reset,plus]=document.querySelectorAll('.notes-zoom button');
+    minus.disabled=readingScale===70;
+    plus.disabled=readingScale===200;
+    reset.textContent=readingScale+'%';
+    if(anchor) window.scrollBy(0,anchor.getBoundingClientRect().top-offset);
+  }
   function notes(id) {
     const c=chapters[id-1]||chapters[0];
     document.title=chapterName(c)+' · 章节知识点';
-    app.innerHTML=`<div class="notes-head"><span>${icon('book',22)}章节知识点</span><div class="select-wrap"><select aria-label="切换知识点章节" id="chapter-switch">${chapters.map(v=>`<option value="${v.id}" ${v===c?'selected':''}>第 ${v.id} 章 · ${chapterName(v)}</option>`).join('')}</select>${icon('down')}</div></div>
+    app.innerHTML=`<div class="notes-head"><span>${icon('book',22)}章节知识点</span><div class="select-wrap"><select aria-label="切换知识点章节" id="chapter-switch">${chapters.map(v=>`<option value="${v.id}" ${v===c?'selected':''}>第 ${v.id} 章 · ${chapterName(v)}</option>`).join('')}</select>${icon('down')}</div>
+      <div class="notes-zoom" role="group" aria-label="知识点缩放">
+        ${action('scale:-10',icon('minus'),'','aria-label="缩小" title="缩小"')}
+        ${action('scale:0','100%','','aria-label="还原为 100%" title="还原为 100%"')}
+        ${action('scale:10',icon('plus'),'','aria-label="放大" title="放大"')}
+      </div></div>
       <article class="paper notes-body rich"><h1>第 ${c.id} 章　${c.title}</h1>
       <div class="toc">${c.units.map((u,i)=>action('unit:'+i,u.name)).join('')}</div>${c.knowledge}</article>`;
+    scaleNotes(readingScale);
   }
   function openNotes(link) {
     const win=window.open(link.href,'software-testing-notes','popup,width=830,height=860,resizable=yes,scrollbars=yes');
     if(win) win.focus();
-    else showDialog('打开章节知识点',`<p>浏览器拦截了独立窗口。可以允许弹窗，或在新标签页中查看。</p><a href="${link.href}" class="dark" target="_blank" rel="noopener">打开新标签页${icon('out')}</a>`);
+    else showDialog('章节知识点',`<iframe title="章节知识点" src="${esc(link.href)}"></iframe>`,'notes');
   }
 
   const markButtons = id => `<div class="mark-row" data-mark="${id}"><strong>掌握情况</strong>${Object.entries(labels).map(([v,name])=>opt('mark:'+id+':'+v,icon({master:'check',wrong:'x',unsure:'bookmark'}[v],16)+name,state.marks[id]?.value===v,`data-value="${v}"`)).join('')}</div>`;
@@ -393,6 +413,8 @@
   }
   function click(button) {
     const [cmd,arg,detail]=button.dataset.action.split(':');
+    if(cmd==='scale') return scaleNotes(Number(arg)?readingScale+Number(arg):100);
+    if(cmd==='unit') return window.scrollBy(0,document.querySelectorAll('.notes-body h3')[Number(arg)].getBoundingClientRect().top-$('.notes-head').offsetHeight-10);
     const r=active();
     switch(cmd) {
       case 'mode': config=defaults(arg); custom=false; return home();
@@ -462,7 +484,6 @@
       case 'account': return accountDialog();
       case 'logout': case 'import': case 'sync': case 'code': return runAccount(cmd,arg,button);
       case 'top': return window.scrollTo(0,0);
-      case 'unit': return document.querySelectorAll('.notes-body h3')[Number(arg)].scrollIntoView();
       case 'close': return modal.close();
       default:return;
     }

@@ -233,6 +233,16 @@ figcaption strong{color:var(--ink)}
 .reading main{max-width:920px;padding-top:0}
 .notes-head{position:sticky;top:0;z-index:1;background:var(--bg);justify-content:space-between;padding:14px 0}
 .notes-head>span{font-size:18px;font-weight:700;white-space:nowrap}
+.notes-zoom{display:flex;flex-shrink:0;align-items:center;background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.notes-zoom button{width:38px;height:40px}
+.notes-zoom button:nth-child(2){width:62px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.notes-zoom button:enabled:hover{background:var(--pale)}
+.notes-zoom button:focus-visible{outline-offset:-3px}
+@media(max-width:610px){
+ .notes-head{flex-wrap:wrap;padding:8px 0}
+ .notes-head .select-wrap{order:1;width:100%}
+ .notes-body .toc{grid-template-columns:minmax(0,1fr)}
+}
 .notes-body{padding:34px;font-size:16px}
 .notes-body h1{font-size:25px}
 .notes-body h3{margin:24px 0 10px;scroll-margin-top:72px}
@@ -334,3 +344,6 @@ dialog[data-mode="zoom"]{width:min(96vw,1200px);padding:14px}
  .sheet:has(.filters) .answer-nav{margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+dialog[data-mode="notes"]{width:min(94vw,900px);padding:12px;height:82dvh;resize:both;overflow:auto}
+dialog[data-mode="notes"][open]{display:flex;flex-direction:column}
+dialog[data-mode="notes"] iframe{display:block;width:100%;height:100%;border:0}
