@@ -147,7 +147,7 @@
       t&&!ids.some(id=>state.marks[id].value===t)?'disabled':'')).join('');
     app.innerHTML=`<h1 class="page-title">待复习</h1>`+(ids.length?
       `<div class="columns"><section class="paper"><div class="tabs">${tabs}</div><div class="review-list">${scope.map(q=>
-      `<div class="record"><div><span class="tag ${state.marks[q.id].value}">${labels[state.marks[q.id].value]}</span>第 ${q.chapter} 章 · 第 ${q.number} 题 · ${q.type}
+      `<div class="record"><div><span class="tag ${state.marks[q.id].value}">${labels[state.marks[q.id].value]}</span>${esc(q.source)} · ${q.type}
       <div class="excerpt">${q.stem.split('</p>')[0].replace('<p>','')}</div></div>${action('master:'+q.id,'已掌握','minor')}</div>`).join('')}</div></section>${settings()}</div>`:
       empty('暂时没有待复习的题','交卷后，做错的客观题会自动收录。你也可以把任意题标为不熟或做错。'));
   }
@@ -186,14 +186,14 @@
     }).join('')}</div>`:done?`<div class="yours"><b>你的作答</b><div>${answered(r,q.id)?esc(value):'未作答'}</div></div>`:
       `<textarea aria-label="第 ${i+1} 题作答区" data-id="${q.id}" rows="${q.type==='简答题'?4:7}" placeholder="${q.type==='简答题'?'在这里写下你的答案…':'写下解题过程和结果，可分行输入…'}">${esc(value)}</textarea>`;
     return `<article class="paper q-card" id="q-${q.id}" tabindex="-1">
-      <div class="q-head"><strong>${String(i+1).padStart(2,'0')}</strong><span class="tag">${q.type}</span><span class="q-source">第 ${q.chapter} 章 · 第 ${q.number} 题</span>${notesLink(q.chapter)}</div>
+      <div class="q-head"><strong>${String(i+1).padStart(2,'0')}</strong><span class="tag">${q.type}</span><span class="q-source">${esc(q.source)}</span>${notesLink(q.chapter)}</div>
       <div class="rich stem">${q.stem}</div>${input}
       ${done?`<section class="solution"><div class="solution-top"><h3>参考答案</h3><span class="tag ${tag==='正确'?'master':tag==='错误'?'wrong':'unsure'}">${tag}</span></div>
         <div class="rich model">${q.answer}</div>
         <h3>详细解析</h3><div class="rich">${q.explanation}</div>
         <div class="focus mistake"><h3>易错点</h3><div class="rich">${q.mistake}</div></div>
         <div class="focus keypoint"><h3>重点与难点</h3><div class="rich">${q.point}</div></div>
-        <p class="source">${esc(q.title)} · ${esc(q.source)}</p>${markButtons(q.id)}</section>`:''}
+        <p class="source">${esc(q.title)}</p>${markButtons(q.id)}</section>`:''}
     </article>`;
   }
   function visibleIds(r) {
@@ -207,7 +207,11 @@
     const visible=new Set(visibleIds(r));
     const grid=r.ids.map((id,i)=>{
       const tag=result(r,id);
-      return action('jump:'+id,i+1,`num ${tag==='正确'?'right':tag==='错误'?'bad':tag==='未作答'?'blank':'filled'} ${done&&pending.includes(id)?'starred':''}`,`aria-label="第 ${i+1} 题，${tag}" ${visible.has(id)?'':'hidden'}`);
+      const mark=done && state.marks[id]?.value;
+      const color=({master:'right',unsure:'unsure',wrong:'bad'})[mark] ||
+        (tag==='正确'?'right':tag==='错误'?'bad':tag==='未作答'?'blank':'filled');
+      const label=`第 ${i+1} 题，${tag}${mark?'，'+labels[mark]:''}`;
+      return action('jump:'+id,i+1,`num ${color}`,`aria-label="${label}" title="${label}" ${visible.has(id)?'':'hidden'}`);
     }).join('');
     return `<div class="sheet-summary"><div class="line"><h2>${done?'交卷结果':'答题卡'}</h2>
       <span>已答 <strong>${count-blank.length}</strong> / ${count}</span></div>

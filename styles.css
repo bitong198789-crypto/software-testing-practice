@@ -161,7 +161,6 @@ details[open] summary svg{transform:rotate(180deg)}
 .num{background:#f9f9f6;border:1px solid #e3e4df;border-radius:7px;min-height:33px;font-size:13px;position:relative}
 .num:hover{border-color:#767871}
 .num.filled{background:#ffebaa;border-color:#e4c456;color:#614d0f}
-.num.starred::after{content:'';position:absolute;width:6px;height:6px;border-radius:50%;background:#dc7215;top:-2px;right:-1px}
 .sheet-actions{flex-direction:column;margin-top:18px;gap:11px}
 .bottom{justify-content:space-between;margin-top:20px}
 .q-card{padding:25px 28px;margin-bottom:18px;scroll-margin-top:5px}
@@ -184,7 +183,7 @@ details[open] summary svg{transform:rotate(180deg)}
 .judge button svg{margin:0}
 .num.right,.answers .right,.tag.master,.mark-row .selected[data-value="master"]{background:#e8f7ee;color:var(--green);border-color:#91ccab}
 .num.bad,.answers .bad,.tag.wrong,.mark-row .selected[data-value="wrong"]{background:#ffefea;color:var(--red);border-color:#f2b1a1}
-.tag.unsure,.mark-row .selected[data-value="unsure"]{background:#fff2cb;color:#8c5e00;border-color:#ecbe53}
+.num.unsure,.tag.unsure,.mark-row .selected[data-value="unsure"]{background:#fff2cb;color:#8c5e00;border-color:#ecbe53}
 .yours{padding:16px 20px;border-radius:10px;background:#f6f6f2;overflow-wrap:anywhere}
 .yours div{white-space:pre-wrap;margin-top:6px}
 .solution{margin-top:22px;padding-top:20px;border-top:1px dashed #d3d5ce}
@@ -207,6 +206,9 @@ details[open] summary svg{transform:rotate(180deg)}
 .rich p+p,.rich p+ul,.rich li+li{margin-top:7px}
 .rich ol,.rich ul{margin:8px 0;padding-left:1.5em}
 .rich mark{color:inherit;background:#ffe182;padding:0 2px}
+.focus .rich mark,.rich.model mark,.rich code mark{background:transparent;padding:0}
+.q-head .tag{flex-shrink:0}
+.q-source{overflow-wrap:anywhere}
 .rich u{text-underline-offset:4px;text-decoration-color:#977228}
 .rich a{display:inline;text-decoration:underline}
 .stem{font-size:17px;line-height:1.75;margin-bottom:19px}
@@ -281,6 +283,8 @@ dialog[data-mode="zoom"]{width:min(96vw,1200px);padding:14px}
  .jump-blank{padding:0;font-size:13px}.q-card{scroll-margin-top:178px}
 }
 @media(max-width:670px){
+ .q-head{flex-wrap:wrap}
+ .q-head .q-source{order:1;width:100%}
  main.wrap:has(.settings){padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  .start-buttons{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;gap:18px;background:#fff;padding:11px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -3px 16px #25230f08}
  .mobile-settings{display:flex;font-size:14px;gap:6px;font-weight:600;white-space:nowrap}
